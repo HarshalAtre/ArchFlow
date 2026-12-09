@@ -490,6 +490,52 @@ button:disabled {
   text-transform: uppercase;
 }
 
+.architecture-node-type-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.architecture-node-icon {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 1.25rem;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, currentColor 34%, transparent);
+  border-radius: 4px;
+  background: color-mix(in oklch, currentColor 10%, transparent);
+}
+
+.architecture-node-icon[data-tone="amber"] {
+  color: var(--color-picker-amber);
+}
+
+.architecture-node-icon[data-tone="blue"] {
+  color: var(--color-picker-blue);
+}
+
+.architecture-node-icon[data-tone="cyan"] {
+  color: var(--color-picker-cyan);
+}
+
+.architecture-node-icon[data-tone="green"] {
+  color: var(--color-picker-green);
+}
+
+.architecture-node-icon[data-tone="magenta"] {
+  color: var(--color-picker-magenta);
+}
+
+.architecture-node-icon[data-tone="red"] {
+  color: var(--color-picker-red);
+}
+
+.architecture-node-icon[data-tone="yellow"] {
+  color: var(--color-picker-yellow);
+}
+
 .architecture-node-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -562,6 +608,10 @@ h1 {
 }
 
 .board-management .danger-button {
+  grid-column: 1 / -1;
+}
+
+.board-management > button:only-child {
   grid-column: 1 / -1;
 }
 

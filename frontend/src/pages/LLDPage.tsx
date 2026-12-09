@@ -498,7 +498,7 @@ export function LLDPage({ requestedBoardId }: LLDPageProps) {
     setStatusMessage("Unsaved template");
   };
 
-  const createBlankLLDBoard = () => {
+  const resetToBlankLLDBoard = () => {
     setLoadError("");
     setBoardId(null);
     setBoardOwnerId(null);
@@ -515,6 +515,25 @@ export function LLDPage({ requestedBoardId }: LLDPageProps) {
     }
     setSaveStatus("idle");
     setStatusMessage("Unsaved blank LLD board");
+  };
+
+  const requestBlankLLDBoard = () => {
+    const hasUnsavedWork =
+      saveStatus !== "saved" &&
+      (lldGraph.classes.length > 0 ||
+        lldGraph.relationships.length > 0 ||
+        boardName !== "Untitled LLD");
+
+    if (
+      hasUnsavedWork &&
+      !window.confirm(
+        "Start a blank LLD board? Unsaved changes in the current board will be lost.",
+      )
+    ) {
+      return;
+    }
+
+    resetToBlankLLDBoard();
   };
 
   const handleSaveBoard = async () => {
@@ -600,7 +619,7 @@ export function LLDPage({ requestedBoardId }: LLDPageProps) {
     try {
       const action = await removeLLDBoard(boardId);
       localStorage.removeItem(lastLLDBoardKeyFor(user.id));
-      createBlankLLDBoard();
+      resetToBlankLLDBoard();
       await refreshRecentBoards();
       setStatusMessage(
         action === "deleted"
@@ -905,6 +924,25 @@ export function LLDPage({ requestedBoardId }: LLDPageProps) {
           onClose={() => setMobilePanel(null)}
         />
 
+        <DisclosureSection defaultOpen icon={Settings2} title="Board Actions">
+          <BoardManagementControls
+            accessRole={boardAccessRole}
+            boardId={boardId}
+            busy={saveStatus === "loading" || saveStatus === "saving"}
+            onDuplicate={handleDuplicateBoard}
+            onNewBlank={requestBlankLLDBoard}
+            onRemove={handleRemoveBoard}
+            onRename={async () => {
+              if (!user) {
+                requestAuth("Sign in to rename this LLD board.");
+                return;
+              }
+              await saveBoardToCloud();
+              setStatusMessage("LLD board renamed");
+            }}
+          />
+        </DisclosureSection>
+
         <DisclosureSection defaultOpen icon={Shapes} title="UML Types">
           <CreationPicker
             disabled={readOnly}
@@ -1057,24 +1095,6 @@ export function LLDPage({ requestedBoardId }: LLDPageProps) {
           <p className="status-text">Use inheritance/implementation for is-a, aggregation/composition for has-a.</p>
         </DisclosureSection>
 
-        <DisclosureSection icon={Settings2} title="Board Actions">
-          <BoardManagementControls
-            accessRole={boardAccessRole}
-            boardId={boardId}
-            busy={saveStatus === "loading" || saveStatus === "saving"}
-            onDuplicate={handleDuplicateBoard}
-            onNewBlank={createBlankLLDBoard}
-            onRemove={handleRemoveBoard}
-            onRename={async () => {
-              if (!user) {
-                requestAuth("Sign in to rename this LLD board.");
-                return;
-              }
-              await saveBoardToCloud();
-              setStatusMessage("LLD board renamed");
-            }}
-          />
-        </DisclosureSection>
       </aside>
 
       <section

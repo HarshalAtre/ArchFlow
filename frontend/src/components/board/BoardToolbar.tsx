@@ -1,33 +1,13 @@
 import type { BoardElementType, BoardGraph, RecentBoard } from "../../types/board";
 import {
-  Activity,
-  Bell,
   Boxes,
-  CalendarClock,
-  CloudCog,
-  Cog,
-  Database,
   FileOutput,
   FolderClock,
-  Globe2,
-  HardDrive,
-  LockKeyhole,
-  MonitorSmartphone,
-  Network,
   PanelTop,
-  Radio,
-  Scale,
   ScanSearch,
-  Search,
-  Server,
   Settings2,
-  ShieldCheck,
   Sparkles,
   Users,
-  Warehouse,
-  Waypoints,
-  Waves,
-  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import type {
@@ -50,6 +30,7 @@ import {
 import { DisclosureSection } from "../DisclosureSection";
 import type { BoardAccessRole } from "../../types/board";
 import type { ShareRole } from "../../services/sharingApi";
+import { visualForBoardElement } from "./boardVisuals";
 
 type SaveStatus = "idle" | "loading" | "saving" | "saved" | "error";
 
@@ -62,48 +43,48 @@ const componentCategories: Record<
   common: {
     label: "Common",
     items: [
-      { id: "client", label: "Client", description: "User-facing", icon: MonitorSmartphone, tone: "cyan" },
-      { id: "api-gateway", label: "API Gateway", description: "Entry point", icon: Network, tone: "amber" },
-      { id: "service", label: "Service", description: "Compute", icon: Boxes, tone: "blue" },
-      { id: "database", label: "Database", description: "Persistent", icon: Database, tone: "green" },
-      { id: "cache", label: "Cache", description: "Fast data", icon: Zap, tone: "magenta" },
-      { id: "queue", label: "Queue", description: "Async flow", icon: Waypoints, tone: "yellow" },
-      { id: "external-api", label: "External API", description: "Third-party", icon: CloudCog, tone: "red" },
+      pickerItem("client", "Client", "User-facing"),
+      pickerItem("api-gateway", "API Gateway", "Entry point"),
+      pickerItem("service", "Service", "Compute"),
+      pickerItem("database", "Database", "Persistent"),
+      pickerItem("cache", "Cache", "Fast data"),
+      pickerItem("queue", "Queue", "Async flow"),
+      pickerItem("external-api", "External API", "Third-party"),
     ],
   },
   edge: {
     label: "Edge & Traffic",
     items: [
-      { id: "load-balancer", label: "Load Balancer", description: "Distribute traffic", icon: Scale, tone: "blue" },
-      { id: "cdn", label: "CDN", description: "Edge delivery", icon: Globe2, tone: "cyan" },
-      { id: "dns", label: "DNS", description: "Name routing", icon: Network, tone: "amber" },
-      { id: "waf", label: "WAF", description: "Firewall security", icon: ShieldCheck, tone: "red" },
-      { id: "reverse-proxy", label: "Reverse Proxy", description: "Request routing", icon: Server, tone: "magenta" },
+      pickerItem("load-balancer", "Load Balancer", "Distribute traffic"),
+      pickerItem("cdn", "CDN", "Edge delivery"),
+      pickerItem("dns", "DNS", "Name routing"),
+      pickerItem("waf", "WAF", "Firewall security"),
+      pickerItem("reverse-proxy", "Reverse Proxy", "Request routing"),
     ],
   },
   compute: {
     label: "Compute",
     items: [
-      { id: "background-worker", label: "Worker", description: "Background jobs", icon: Cog, tone: "yellow" },
-      { id: "auth-service", label: "Auth Service", description: "Identity & access", icon: LockKeyhole, tone: "green" },
-      { id: "notification-service", label: "Notification", description: "User messages", icon: Bell, tone: "magenta" },
-      { id: "scheduler", label: "Scheduler", description: "Timed jobs", icon: CalendarClock, tone: "amber" },
+      pickerItem("background-worker", "Worker", "Background jobs"),
+      pickerItem("auth-service", "Auth Service", "Identity & access"),
+      pickerItem("notification-service", "Notification", "User messages"),
+      pickerItem("scheduler", "Scheduler", "Timed jobs"),
     ],
   },
   data: {
     label: "Data",
     items: [
-      { id: "object-storage", label: "Object Storage", description: "Files & blobs", icon: HardDrive, tone: "green" },
-      { id: "search-engine", label: "Search Engine", description: "Indexed search", icon: Search, tone: "cyan" },
-      { id: "data-warehouse", label: "Warehouse", description: "Analytics data", icon: Warehouse, tone: "blue" },
+      pickerItem("object-storage", "Object Storage", "Files & blobs"),
+      pickerItem("search-engine", "Search Engine", "Indexed search"),
+      pickerItem("data-warehouse", "Warehouse", "Analytics data"),
     ],
   },
   messaging: {
     label: "Messaging & Ops",
     items: [
-      { id: "event-bus", label: "Event Bus", description: "Event stream", icon: Radio, tone: "yellow" },
-      { id: "stream-processor", label: "Processor", description: "Realtime streams", icon: Waves, tone: "cyan" },
-      { id: "monitoring", label: "Monitoring", description: "Logs & metrics", icon: Activity, tone: "green" },
+      pickerItem("event-bus", "Event Bus", "Event stream"),
+      pickerItem("stream-processor", "Processor", "Realtime streams"),
+      pickerItem("monitoring", "Monitoring", "Logs & metrics"),
     ],
   },
 };
@@ -115,6 +96,15 @@ const componentCategoryOrder: ComponentCategory[] = [
   "data",
   "messaging",
 ];
+
+function pickerItem(
+  id: BoardElementType,
+  label: string,
+  description: string,
+): CreationPickerItem<BoardElementType> {
+  const visual = visualForBoardElement(id);
+  return { id, label, description, ...visual };
+}
 
 type BoardToolbarProps = {
   boardId: string | null;
@@ -210,6 +200,22 @@ export function BoardToolbar({
       className={`toolbar workspace-tools-panel ${mobileOpen ? "workspace-panel-open" : ""}`}
     >
       <WorkspacePanelClose label="Tools" onClose={onMobileClose} />
+
+      <DisclosureSection defaultOpen icon={Settings2} title="Board Actions">
+        <BoardManagementControls
+          accessRole={boardAccessRole}
+          boardId={boardId}
+          busy={saveStatus === "loading" || saveStatus === "saving"}
+          onDuplicate={onDuplicateBoard}
+          onNewBlank={onNewBlankBoard}
+          onRemove={onRemoveBoard}
+          onRename={onRenameBoard}
+        />
+        <button className="command-button" type="button" onClick={onLoadDemoBoard}>
+          <PanelTop aria-hidden="true" size={16} />
+          Load Demo Board
+        </button>
+      </DisclosureSection>
 
       <DisclosureSection defaultOpen icon={Boxes} title="Components">
         <select
@@ -311,21 +317,6 @@ export function BoardToolbar({
         />
       </DisclosureSection>
 
-      <DisclosureSection icon={Settings2} title="Board Actions">
-        <BoardManagementControls
-          accessRole={boardAccessRole}
-          boardId={boardId}
-          busy={saveStatus === "loading" || saveStatus === "saving"}
-          onDuplicate={onDuplicateBoard}
-          onNewBlank={onNewBlankBoard}
-          onRemove={onRemoveBoard}
-          onRename={onRenameBoard}
-        />
-        <button className="command-button" type="button" onClick={onLoadDemoBoard}>
-          <PanelTop aria-hidden="true" size={16} />
-          Load Demo Board
-        </button>
-      </DisclosureSection>
     </aside>
   );
 }

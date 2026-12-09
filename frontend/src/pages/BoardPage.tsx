@@ -83,84 +83,133 @@ const initialGraph: BoardGraph = createDemoGraph();
 
 function createDemoGraph(): BoardGraph {
   return {
-  elements: [
-    createElement("client-1", "client", "Web Client", 80, 80, {
-      links: "https://docs.archflow.local/web-client",
-      notes: "Customer-facing checkout and account portal.",
-      owner: "Frontend Team",
-    }),
-    createElement("gateway-1", "api-gateway", "Public API Gateway", 360, 120, {
-      apiEndpoint: "https://api.archflow.local",
-      notes: "Entry layer for auth, routing, rate limits, and request tracing.",
-      owner: "Platform Team",
-    }),
-    createElement("service-1", "service", "Order Service", 620, 220, {
-      apiEndpoint: "/api/orders",
-      links: "https://docs.archflow.local/order-service",
-      notes: "Owns order creation, status changes, and checkout orchestration.",
-      owner: "Commerce Team",
-    }),
-    createElement("service-2", "service", "Notification Worker", 900, 220, {
-      notes: "Consumes async events for email, SMS, and push notifications.",
-      owner: "Messaging Team",
-    }),
-    createElement("queue-1", "queue", "Order Events", 760, 380, {
-      notes: "Decouples checkout from notification delivery and fulfillment workflows.",
-      owner: "Platform Team",
-    }),
-    createElement("cache-1", "cache", "Session Cache", 440, 420, {
-      notes: "Stores short-lived sessions and request throttling counters.",
-      owner: "Platform Team",
-    }),
-    createElement("database-1", "database", "Orders DB", 680, 520, {
-      links: "https://docs.archflow.local/orders-schema",
-      notes: "Primary order store. Needs backup and replication notes in a production design.",
-      owner: "Data Team",
-    }),
-    createElement("external-api-1", "external-api", "Payment Provider", 960, 520, {
-      apiEndpoint: "https://payments.example.com",
-      notes: "External dependency. Add timeout, retry, and circuit breaker policies.",
-      owner: "Vendor Integration Team",
-    }),
-  ],
-  edges: [
-    {
-      id: "edge-client-service",
-      sourceElementId: "client-1",
-      targetElementId: "gateway-1",
-    },
-    {
-      id: "edge-gateway-orders",
-      sourceElementId: "gateway-1",
-      targetElementId: "service-1",
-    },
-    {
-      id: "edge-gateway-cache",
-      sourceElementId: "gateway-1",
-      targetElementId: "cache-1",
-    },
-    {
-      id: "edge-orders-queue",
-      sourceElementId: "service-1",
-      targetElementId: "queue-1",
-    },
-    {
-      id: "edge-queue-notifications",
-      sourceElementId: "queue-1",
-      targetElementId: "service-2",
-    },
-    {
-      id: "edge-service-db",
-      sourceElementId: "service-1",
-      targetElementId: "database-1",
-    },
-    {
-      id: "edge-orders-payments",
-      sourceElementId: "service-1",
-      targetElementId: "external-api-1",
-    },
-  ],
-};
+    elements: [
+      createElement("client-1", "client", "Web Client", 36.188037451694, 90.49801918010468, {
+        links: "https://docs.archflow.local/web-client",
+        notes: "Customer-facing checkout and account portal.",
+        owner: "Frontend Team",
+      }),
+      createElement(
+        "gateway-1",
+        "api-gateway",
+        "Public API Gateway",
+        280.43256997455484,
+        89.98218829516543,
+        {
+          apiEndpoint: "https://api.archflow.local",
+          notes: "Entry layer for auth, routing, rate limits, and request tracing.",
+          owner: "Platform Team",
+        },
+      ),
+      createElement(
+        "service-1",
+        "service",
+        "Order Service",
+        536.530920178334,
+        79.15215528871727,
+        {
+          apiEndpoint: "/api/orders",
+          links: "https://docs.archflow.local/order-service",
+          notes: "Owns order creation, status changes, and checkout orchestration.",
+          owner: "Commerce Team",
+        },
+      ),
+      createElement(
+        "service-2",
+        "service",
+        "Notification Worker",
+        1080.529771530504,
+        -55.91515794904963,
+        {
+          notes: "Consumes async events for email, SMS, and push notifications.",
+          owner: "Messaging Team",
+        },
+      ),
+      createElement(
+        "queue-1",
+        "queue",
+        "Order Events",
+        816.2220153401587,
+        -57.438128809869674,
+        {
+          notes: "Decouples checkout from notification delivery and fulfillment workflows.",
+          owner: "Platform Team",
+        },
+      ),
+      createElement(
+        "cache-1",
+        "cache",
+        "Session Cache",
+        540.9112930783889,
+        314.2946438710277,
+        {
+          notes: "Stores short-lived sessions and request throttling counters.",
+          owner: "Platform Team",
+        },
+      ),
+      createElement(
+        "database-1",
+        "database",
+        "Orders DB",
+        808.6358856169248,
+        236.38608554888276,
+        {
+          links: "https://docs.archflow.local/orders-schema",
+          notes: "Primary order store. Needs backup and replication notes in a production design.",
+          owner: "Data Team",
+        },
+      ),
+      createElement(
+        "external-api-1",
+        "external-api",
+        "Payment Provider",
+        811.0130842861341,
+        89.87909596328467,
+        {
+          apiEndpoint: "https://payments.example.com",
+          notes: "External dependency. Add timeout, retry, and circuit breaker policies.",
+          owner: "Vendor Integration Team",
+        },
+      ),
+    ],
+    edges: [
+      {
+        id: "edge-client-service",
+        sourceElementId: "client-1",
+        targetElementId: "gateway-1",
+      },
+      {
+        id: "edge-gateway-orders",
+        sourceElementId: "gateway-1",
+        targetElementId: "service-1",
+      },
+      {
+        id: "edge-gateway-cache",
+        sourceElementId: "gateway-1",
+        targetElementId: "cache-1",
+      },
+      {
+        id: "edge-orders-queue",
+        sourceElementId: "service-1",
+        targetElementId: "queue-1",
+      },
+      {
+        id: "edge-queue-notifications",
+        sourceElementId: "queue-1",
+        targetElementId: "service-2",
+      },
+      {
+        id: "edge-service-db",
+        sourceElementId: "service-1",
+        targetElementId: "database-1",
+      },
+      {
+        id: "edge-orders-payments",
+        sourceElementId: "service-1",
+        targetElementId: "external-api-1",
+      },
+    ],
+  };
 }
 
 const lastBoardStorageKey = "archflow:last-board-id";
@@ -492,7 +541,7 @@ export function BoardPage({ requestedBoardId }: BoardPageProps) {
     setStatusMessage("Unsaved demo board");
   };
 
-  const createBlankBoard = () => {
+  const resetToBlankBoard = () => {
     setLoadError("");
     setBoardId(null);
     setBoardOwnerId(null);
@@ -509,6 +558,25 @@ export function BoardPage({ requestedBoardId }: BoardPageProps) {
     }
     setSaveStatus("idle");
     setStatusMessage("Unsaved blank board");
+  };
+
+  const requestBlankBoard = () => {
+    const hasUnsavedWork =
+      saveStatus !== "saved" &&
+      (graph.elements.length > 0 ||
+        graph.edges.length > 0 ||
+        boardName !== "Untitled Architecture");
+
+    if (
+      hasUnsavedWork &&
+      !window.confirm(
+        "Start a blank board? Unsaved changes in the current board will be lost.",
+      )
+    ) {
+      return;
+    }
+
+    resetToBlankBoard();
   };
 
   const deleteSelectedEdge = () => {
@@ -605,7 +673,7 @@ export function BoardPage({ requestedBoardId }: BoardPageProps) {
     try {
       const action = await removeBoard(boardId);
       localStorage.removeItem(lastBoardKeyFor(user.id));
-      createBlankBoard();
+      resetToBlankBoard();
       await refreshRecentBoards();
       setStatusMessage(
         action === "deleted"
@@ -821,7 +889,7 @@ export function BoardPage({ requestedBoardId }: BoardPageProps) {
         onImportJson={(file) => void handleImportJson(file)}
         onLoadDemoBoard={loadDemoBoard}
         onDuplicateBoard={handleDuplicateBoard}
-        onNewBlankBoard={createBlankBoard}
+        onNewBlankBoard={requestBlankBoard}
         onRemoveBoard={handleRemoveBoard}
         onRenameBoard={async () => {
           if (!user) {
@@ -1032,7 +1100,8 @@ function toFlowNode(
     position: element.position,
     data: {
       contextBadges: contextBadgesForElement(element),
-      elementType: labelForType(element.type),
+      elementType: element.type,
+      elementTypeLabel: labelForType(element.type),
       label: element.label,
       onSelect,
     },

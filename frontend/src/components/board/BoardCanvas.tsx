@@ -20,12 +20,15 @@ import {
   getBezierPath,
 } from "@xyflow/react";
 import { ReactNode, RefObject, useEffect } from "react";
+import type { BoardElementType } from "../../types/board";
 import type { CollaborationCursor } from "../../types/collaboration";
 import { RemoteCursors } from "../RemoteCursors";
+import { visualForBoardElement } from "./boardVisuals";
 
 type ArchitectureNodeData = {
   contextBadges: string[];
-  elementType: string;
+  elementType: BoardElementType;
+  elementTypeLabel: string;
   label: string;
   onSelect?: (nodeId: string) => void;
 };
@@ -161,6 +164,9 @@ function nodeIdAtPoint(x: number, y: number): string | null {
 }
 
 function ArchitectureBoardNode({ data, dragging, id, selected }: NodeProps<ArchitectureNode>) {
+  const visual = visualForBoardElement(data.elementType);
+  const Icon = visual.icon;
+
   return (
     <div
       className={[
@@ -176,7 +182,12 @@ function ArchitectureBoardNode({ data, dragging, id, selected }: NodeProps<Archi
       onPointerDown={() => data.onSelect?.(id)}
     >
       <Handle className="architecture-node-handle" type="target" position={Position.Left} />
-      <div className="architecture-node-type">{data.elementType}</div>
+      <div className="architecture-node-type-row">
+        <span className="architecture-node-icon" data-tone={visual.tone} aria-hidden="true">
+          <Icon size={13} strokeWidth={1.9} />
+        </span>
+        <div className="architecture-node-type">{data.elementTypeLabel}</div>
+      </div>
       <div className="architecture-node-label">{data.label}</div>
       {data.contextBadges.length > 0 ? (
         <div className="architecture-node-badges">

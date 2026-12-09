@@ -11,6 +11,7 @@ test("guest can start blank HLD and LLD diagrams", async ({ page }) => {
   await page.goto("/");
 
   await openToolSection(page, "HLD tools", "Board Actions");
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "New Blank" }).click();
   await expect(page.getByLabel("Board name")).toHaveValue(
     "Untitled Architecture",
@@ -28,6 +29,7 @@ test("guest can start blank HLD and LLD diagrams", async ({ page }) => {
 
   await page.getByRole("button", { name: "LLD Board" }).click();
   await openToolSection(page, "LLD tools", "Board Actions");
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "New Blank" }).click();
   await expect(page.getByLabel("LLD board name")).toHaveValue("Untitled LLD");
   await expect(page.locator(".uml-class-node")).toHaveCount(0);
@@ -100,6 +102,46 @@ test("guest can add every extended HLD component type", async ({ page }) => {
   }
 
   await expect(page.locator(".architecture-node")).toHaveCount(23);
+  await expect(page.locator(".architecture-node-icon")).toHaveCount(23);
+});
+
+test("default HLD and Load Demo Board use the reference flow", async ({ page }) => {
+  const expectedPositions: Record<string, [number, number]> = {
+    "client-1": [36.188037451694, 90.49801918010468],
+    "gateway-1": [280.43256997455484, 89.98218829516543],
+    "service-1": [536.530920178334, 79.15215528871727],
+    "service-2": [1080.529771530504, -55.91515794904963],
+    "queue-1": [816.2220153401587, -57.438128809869674],
+    "cache-1": [540.9112930783889, 314.2946438710277],
+    "database-1": [808.6358856169248, 236.38608554888276],
+    "external-api-1": [811.0130842861341, 89.87909596328467],
+  };
+
+  await mockGuestSession(page);
+  await page.goto("/");
+  await expectReferenceHldFlow(page, expectedPositions);
+
+  await openToolSection(page, "HLD tools", "Board Actions");
+  let confirmationMessage = "";
+  page.once("dialog", (dialog) => {
+    confirmationMessage = dialog.message();
+    void dialog.dismiss();
+  });
+  await page.getByRole("button", { name: "New Blank" }).click();
+  await expect(page.locator(".architecture-node")).toHaveCount(8);
+  await expect(page.getByLabel("Board name")).toHaveValue(
+    "ArchFlow Demo: Order Platform",
+  );
+  expect(confirmationMessage).toBe(
+    "Start a blank board? Unsaved changes in the current board will be lost.",
+  );
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "New Blank" }).click();
+  await expect(page.locator(".architecture-node")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Load Demo Board" }).click();
+  await expectReferenceHldFlow(page, expectedPositions);
 });
 
 test("mobile workbench keeps HLD and LLD tools accessible in drawers", async ({
@@ -111,6 +153,9 @@ test("mobile workbench keeps HLD and LLD tools accessible in drawers", async ({
 
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   await expect(page.getByLabel("HLD tools")).toHaveClass(/workspace-panel-open/);
+  await expect(
+    page.getByLabel("HLD tools").locator("details > summary").first(),
+  ).toContainText("Board Actions");
   await expect(page.getByRole("button", { name: "Save Board" })).toBeVisible();
   await page.getByRole("button", { name: "Close Tools" }).click();
   await expect(page.getByLabel("HLD tools")).not.toHaveClass(/workspace-panel-open/);
@@ -127,6 +172,9 @@ test("mobile workbench keeps HLD and LLD tools accessible in drawers", async ({
   await page.getByRole("button", { name: "LLD Board" }).click();
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   await expect(page.getByLabel("LLD tools")).toHaveClass(/workspace-panel-open/);
+  await expect(
+    page.getByLabel("LLD tools").locator("details > summary").first(),
+  ).toContainText("Board Actions");
   await expect(page.getByRole("button", { name: "Save Board" })).toBeVisible();
   await page.getByRole("button", { name: "Close Tools" }).click();
 
@@ -521,6 +569,28 @@ async function openToolSection(
 
   if (!(await section.evaluate((element) => element.hasAttribute("open")))) {
     await section.locator("summary").click();
+  }
+}
+
+async function expectReferenceHldFlow(
+  page: Page,
+  expectedPositions: Record<string, [number, number]>,
+) {
+  await expect(page.locator(".architecture-node")).toHaveCount(8);
+  await expect(page.locator(".react-flow__edge")).toHaveCount(7);
+
+  for (const [nodeId, expected] of Object.entries(expectedPositions)) {
+    const actual = await page
+      .locator(`.react-flow__node[data-id="${nodeId}"]`)
+      .evaluate((element) => {
+        const transform = (element as HTMLElement).style.transform;
+        const match = transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\)/);
+        return match ? [Number(match[1]), Number(match[2])] : null;
+      });
+
+    expect(actual).not.toBeNull();
+    expect(actual?.[0]).toBeCloseTo(expected[0], 2);
+    expect(actual?.[1]).toBeCloseTo(expected[1], 2);
   }
 }
 
