@@ -1,13 +1,30 @@
-export type BoardElementType =
-  | "client"
-  | "service"
-  | "database"
-  | "queue"
-  | "cache"
-  | "external-api"
-  | "load-balancer"
-  | "api-gateway"
-  | "text";
+export const BOARD_ELEMENT_TYPES = [
+  "client",
+  "service",
+  "background-worker",
+  "auth-service",
+  "notification-service",
+  "scheduler",
+  "database",
+  "cache",
+  "object-storage",
+  "search-engine",
+  "data-warehouse",
+  "queue",
+  "event-bus",
+  "stream-processor",
+  "external-api",
+  "dns",
+  "cdn",
+  "waf",
+  "load-balancer",
+  "api-gateway",
+  "reverse-proxy",
+  "monitoring",
+  "text",
+] as const;
+
+export type BoardElementType = (typeof BOARD_ELEMENT_TYPES)[number];
 
 export type Position = {
   x: number;

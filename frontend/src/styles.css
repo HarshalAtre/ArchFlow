@@ -1730,6 +1730,10 @@ details.tool-section {
   gap: var(--space-2xs);
 }
 
+.component-category-select {
+  font-size: var(--text-xs);
+}
+
 .creation-picker-button {
   display: grid;
   min-width: 0;
@@ -2152,11 +2156,15 @@ textarea {
 }
 
 @media (max-width: 21.25rem) {
-  .creation-picker-button {
-    min-height: 5rem;
+  .creation-picker {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: var(--space-3xs);
+  }
+
+  .creation-picker-button {
+    min-height: 4.25rem;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-content: initial;
+    gap: var(--space-2xs);
   }
 
   .creation-picker-copy {

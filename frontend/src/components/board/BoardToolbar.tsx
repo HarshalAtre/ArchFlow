@@ -1,20 +1,35 @@
 import type { BoardElementType, BoardGraph, RecentBoard } from "../../types/board";
 import {
+  Activity,
+  Bell,
   Boxes,
+  CalendarClock,
   CloudCog,
+  Cog,
   Database,
   FileOutput,
   FolderClock,
+  Globe2,
+  HardDrive,
+  LockKeyhole,
   MonitorSmartphone,
   Network,
   PanelTop,
+  Radio,
+  Scale,
   ScanSearch,
+  Search,
+  Server,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Users,
+  Warehouse,
   Waypoints,
+  Waves,
   Zap,
 } from "lucide-react";
+import { useState } from "react";
 import type {
   CollaborationParticipant,
   CollaborationStatus as CollaborationState,
@@ -38,14 +53,67 @@ import type { ShareRole } from "../../services/sharingApi";
 
 type SaveStatus = "idle" | "loading" | "saving" | "saved" | "error";
 
-const componentPickerItems: CreationPickerItem<BoardElementType>[] = [
-  { id: "client", label: "Client", description: "User-facing", icon: MonitorSmartphone, tone: "cyan" },
-  { id: "api-gateway", label: "API Gateway", description: "Entry point", icon: Network, tone: "amber" },
-  { id: "service", label: "Service", description: "Compute", icon: Boxes, tone: "blue" },
-  { id: "database", label: "Database", description: "Persistent", icon: Database, tone: "green" },
-  { id: "cache", label: "Cache", description: "Fast data", icon: Zap, tone: "magenta" },
-  { id: "queue", label: "Queue", description: "Async flow", icon: Waypoints, tone: "yellow" },
-  { id: "external-api", label: "External API", description: "Third-party", icon: CloudCog, tone: "red" },
+type ComponentCategory = "common" | "compute" | "data" | "edge" | "messaging";
+
+const componentCategories: Record<
+  ComponentCategory,
+  { label: string; items: CreationPickerItem<BoardElementType>[] }
+> = {
+  common: {
+    label: "Common",
+    items: [
+      { id: "client", label: "Client", description: "User-facing", icon: MonitorSmartphone, tone: "cyan" },
+      { id: "api-gateway", label: "API Gateway", description: "Entry point", icon: Network, tone: "amber" },
+      { id: "service", label: "Service", description: "Compute", icon: Boxes, tone: "blue" },
+      { id: "database", label: "Database", description: "Persistent", icon: Database, tone: "green" },
+      { id: "cache", label: "Cache", description: "Fast data", icon: Zap, tone: "magenta" },
+      { id: "queue", label: "Queue", description: "Async flow", icon: Waypoints, tone: "yellow" },
+      { id: "external-api", label: "External API", description: "Third-party", icon: CloudCog, tone: "red" },
+    ],
+  },
+  edge: {
+    label: "Edge & Traffic",
+    items: [
+      { id: "load-balancer", label: "Load Balancer", description: "Distribute traffic", icon: Scale, tone: "blue" },
+      { id: "cdn", label: "CDN", description: "Edge delivery", icon: Globe2, tone: "cyan" },
+      { id: "dns", label: "DNS", description: "Name routing", icon: Network, tone: "amber" },
+      { id: "waf", label: "WAF", description: "Firewall security", icon: ShieldCheck, tone: "red" },
+      { id: "reverse-proxy", label: "Reverse Proxy", description: "Request routing", icon: Server, tone: "magenta" },
+    ],
+  },
+  compute: {
+    label: "Compute",
+    items: [
+      { id: "background-worker", label: "Worker", description: "Background jobs", icon: Cog, tone: "yellow" },
+      { id: "auth-service", label: "Auth Service", description: "Identity & access", icon: LockKeyhole, tone: "green" },
+      { id: "notification-service", label: "Notification", description: "User messages", icon: Bell, tone: "magenta" },
+      { id: "scheduler", label: "Scheduler", description: "Timed jobs", icon: CalendarClock, tone: "amber" },
+    ],
+  },
+  data: {
+    label: "Data",
+    items: [
+      { id: "object-storage", label: "Object Storage", description: "Files & blobs", icon: HardDrive, tone: "green" },
+      { id: "search-engine", label: "Search Engine", description: "Indexed search", icon: Search, tone: "cyan" },
+      { id: "data-warehouse", label: "Warehouse", description: "Analytics data", icon: Warehouse, tone: "blue" },
+    ],
+  },
+  messaging: {
+    label: "Messaging & Ops",
+    items: [
+      { id: "event-bus", label: "Event Bus", description: "Event stream", icon: Radio, tone: "yellow" },
+      { id: "stream-processor", label: "Processor", description: "Realtime streams", icon: Waves, tone: "cyan" },
+      { id: "monitoring", label: "Monitoring", description: "Logs & metrics", icon: Activity, tone: "green" },
+    ],
+  },
+};
+
+const componentCategoryOrder: ComponentCategory[] = [
+  "common",
+  "edge",
+  "compute",
+  "data",
+  "messaging",
 ];
 
 type BoardToolbarProps = {
@@ -131,6 +199,11 @@ export function BoardToolbar({
   onUndo,
   onMobileClose,
 }: BoardToolbarProps) {
+  const [componentCategory, setComponentCategory] = useState<ComponentCategory>("common");
+  const visibleComponentItems = componentCategories[componentCategory].items.filter((item) =>
+    nodeTypes.includes(item.id),
+  );
+
   return (
     <aside
       aria-label="HLD tools"
@@ -139,9 +212,21 @@ export function BoardToolbar({
       <WorkspacePanelClose label="Tools" onClose={onMobileClose} />
 
       <DisclosureSection defaultOpen icon={Boxes} title="Components">
+        <select
+          aria-label="Component category"
+          className="text-input component-category-select"
+          value={componentCategory}
+          onChange={(event) => setComponentCategory(event.target.value as ComponentCategory)}
+        >
+          {componentCategoryOrder.map((category) => (
+            <option key={category} value={category}>
+              {componentCategories[category].label}
+            </option>
+          ))}
+        </select>
         <CreationPicker
           disabled={readOnly}
-          items={componentPickerItems.filter((item) => nodeTypes.includes(item.id))}
+          items={visibleComponentItems}
           onSelect={onAddNode}
         />
       </DisclosureSection>

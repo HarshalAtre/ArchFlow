@@ -2,24 +2,17 @@ import type {
   HLDAnalysisSuggestion,
   LLDAnalysisSuggestion,
 } from "../../types/ai.js";
-import type { BoardElementType, BoardGraph } from "../../types/board.js";
+import {
+  BOARD_ELEMENT_TYPES,
+  type BoardElementType,
+  type BoardGraph,
+} from "../../types/board.js";
 import type {
   LLDGraph,
   UmlClassKind,
   UmlRelationshipKind,
 } from "../../types/lld.js";
 
-const boardElementTypes: BoardElementType[] = [
-  "client",
-  "service",
-  "database",
-  "queue",
-  "cache",
-  "external-api",
-  "load-balancer",
-  "api-gateway",
-  "text",
-];
 const hldSuggestionTypes = [
   "missing-component",
   "scalability",
@@ -78,7 +71,7 @@ export function sanitizeHLDAnalysis(
 
       if (
         rawSuggestion.actionKind === "add-element" &&
-        includesString(boardElementTypes, rawSuggestion.elementType)
+        includesString(BOARD_ELEMENT_TYPES, rawSuggestion.elementType)
       ) {
         suggestion.action = {
           kind: "add-element",
@@ -383,14 +376,28 @@ function slugFor(value: string): string {
 function defaultLabelForElementType(type: BoardElementType): string {
   const labels: Record<BoardElementType, string> = {
     "api-gateway": "API Gateway",
+    "auth-service": "Authentication Service",
+    "background-worker": "Background Worker",
     cache: "Cache",
+    cdn: "CDN",
     client: "Client",
+    "data-warehouse": "Data Warehouse",
     database: "Database",
+    dns: "DNS",
+    "event-bus": "Event Bus / Stream",
     "external-api": "External API",
     "load-balancer": "Load Balancer",
+    monitoring: "Monitoring / Logging",
+    "notification-service": "Notification Service",
+    "object-storage": "Object Storage",
     queue: "Queue",
+    "reverse-proxy": "Reverse Proxy",
+    scheduler: "Scheduler / Cron",
+    "search-engine": "Search Engine",
     service: "Service",
+    "stream-processor": "Stream Processor",
     text: "Note",
+    waf: "WAF / Firewall",
   };
 
   return labels[type];

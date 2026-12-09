@@ -11,11 +11,32 @@ type Layer = {
 };
 
 const LAYERS: Layer[] = [
-  { types: ["client"], y: 80 },
-  { types: ["load-balancer", "api-gateway"], y: 220 },
-  { types: ["service"], y: 360 },
-  { types: ["cache", "queue", "database"], y: 520 },
-  { types: ["external-api"], y: 680 },
+  { types: ["client", "dns", "cdn"], y: 80 },
+  { types: ["waf", "load-balancer", "api-gateway", "reverse-proxy"], y: 220 },
+  {
+    types: [
+      "service",
+      "background-worker",
+      "auth-service",
+      "notification-service",
+      "scheduler",
+    ],
+    y: 360,
+  },
+  {
+    types: [
+      "cache",
+      "queue",
+      "database",
+      "object-storage",
+      "search-engine",
+      "data-warehouse",
+      "event-bus",
+      "stream-processor",
+    ],
+    y: 520,
+  },
+  { types: ["external-api", "monitoring"], y: 680 },
   { types: ["text"], y: 820 },
 ];
 

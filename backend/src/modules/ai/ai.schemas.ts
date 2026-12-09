@@ -1,3 +1,5 @@
+import { BOARD_ELEMENT_TYPES } from "../../types/board.js";
+
 export const hldAnalysisSchema = {
   type: "object",
   properties: {
@@ -32,18 +34,7 @@ export const hldAnalysisSchema = {
           },
           elementType: {
             type: "string",
-            enum: [
-              "none",
-              "client",
-              "service",
-              "database",
-              "queue",
-              "cache",
-              "external-api",
-              "load-balancer",
-              "api-gateway",
-              "text",
-            ],
+            enum: ["none", ...BOARD_ELEMENT_TYPES],
           },
           elementLabel: { type: "string" },
           connectFromElementIds: {

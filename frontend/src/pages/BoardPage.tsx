@@ -36,7 +36,11 @@ import {
 } from "../components/WorkspacePanelNav";
 import { labelForType } from "../components/board/boardLabels";
 import { analyzeHLDGraph } from "../services/aiAdvisorApi";
-import { cleanupArchitectureLayout } from "../services/architectureEngine";
+import {
+  architectureLayerTypesFor,
+  architectureLayerYFor,
+  cleanupArchitectureLayout,
+} from "../services/architectureEngine";
 import {
   createHLDTransferFile,
   downloadTransferFile,
@@ -63,20 +67,15 @@ import type {
   Position,
   RecentBoard,
 } from "../types/board";
+import { BOARD_ELEMENT_TYPES } from "../types/board";
 import type {
   AnalysisSource,
   HLDAnalysisSuggestion,
 } from "../types/ai";
 
-const addableElementTypes: BoardElementType[] = [
-  "client",
-  "api-gateway",
-  "service",
-  "database",
-  "cache",
-  "queue",
-  "external-api",
-];
+const addableElementTypes: BoardElementType[] = BOARD_ELEMENT_TYPES.filter(
+  (type) => type !== "text",
+);
 
 const demoBoardName = "ArchFlow Demo: Order Platform";
 
@@ -1101,12 +1100,12 @@ function applyArchitectureSuggestion(
 }
 
 function suggestedPositionForType(graph: BoardGraph, type: BoardElementType): Position {
-  const layerTypes = layerTypesFor(type);
+  const layerTypes = architectureLayerTypesFor(type);
   const siblingsInLayer = graph.elements.filter((element) => layerTypes.includes(element.type));
 
   return {
     x: 160 + siblingsInLayer.length * 220,
-    y: layerYFor(type),
+    y: architectureLayerYFor(type),
   };
 }
 
@@ -1197,54 +1196,6 @@ function contextBadgesForElement(element: BoardElement): string[] {
   }
 
   return badges;
-}
-
-function layerTypesFor(type: BoardElementType): BoardElementType[] {
-  if (type === "client") {
-    return ["client"];
-  }
-
-  if (type === "api-gateway" || type === "load-balancer") {
-    return ["api-gateway", "load-balancer"];
-  }
-
-  if (type === "service") {
-    return ["service"];
-  }
-
-  if (type === "cache" || type === "queue" || type === "database") {
-    return ["cache", "queue", "database"];
-  }
-
-  if (type === "external-api") {
-    return ["external-api"];
-  }
-
-  return ["text"];
-}
-
-function layerYFor(type: BoardElementType): number {
-  if (type === "client") {
-    return 80;
-  }
-
-  if (type === "api-gateway" || type === "load-balancer") {
-    return 220;
-  }
-
-  if (type === "service") {
-    return 360;
-  }
-
-  if (type === "cache" || type === "queue" || type === "database") {
-    return 520;
-  }
-
-  if (type === "external-api") {
-    return 680;
-  }
-
-  return 820;
 }
 
 function lastBoardKeyFor(userId: string): string {

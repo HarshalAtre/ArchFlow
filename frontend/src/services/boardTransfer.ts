@@ -7,6 +7,7 @@ import type {
   BoardElementType,
   BoardGraph,
 } from "../types/board";
+import { BOARD_ELEMENT_TYPES } from "../types/board";
 import type {
   LLDDraft,
   UmlClass,
@@ -36,17 +37,6 @@ type LLDTransferFile = {
 
 export type ArchFlowTransferFile = HLDTransferFile | LLDTransferFile;
 
-const boardElementTypes: BoardElementType[] = [
-  "client",
-  "service",
-  "database",
-  "queue",
-  "cache",
-  "external-api",
-  "load-balancer",
-  "api-gateway",
-  "text",
-];
 const classKinds: UmlClassKind[] = ["class", "abstract", "interface", "enum"];
 const relationshipKinds: UmlRelationshipKind[] = [
   "association",
@@ -200,7 +190,7 @@ function isBoardElement(value: unknown): value is BoardElement {
 
   return (
     typeof value.id === "string" &&
-    boardElementTypes.includes(value.type as BoardElementType) &&
+    BOARD_ELEMENT_TYPES.includes(value.type as BoardElementType) &&
     typeof value.label === "string" &&
     isPosition(value.position) &&
     isSize(value.size) &&

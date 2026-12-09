@@ -50,6 +50,58 @@ test("guest can start blank HLD and LLD diagrams", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Add Attribute" })).toBeVisible();
 });
 
+test("guest can add every extended HLD component type", async ({ page }) => {
+  const categories = [
+    {
+      name: "Edge & Traffic",
+      buttons: [
+        "Load Balancer Distribute traffic",
+        "CDN Edge delivery",
+        "DNS Name routing",
+        "WAF Firewall security",
+        "Reverse Proxy Request routing",
+      ],
+    },
+    {
+      name: "Compute",
+      buttons: [
+        "Worker Background jobs",
+        "Auth Service Identity & access",
+        "Notification User messages",
+        "Scheduler Timed jobs",
+      ],
+    },
+    {
+      name: "Data",
+      buttons: [
+        "Object Storage Files & blobs",
+        "Search Engine Indexed search",
+        "Warehouse Analytics data",
+      ],
+    },
+    {
+      name: "Messaging & Ops",
+      buttons: [
+        "Event Bus Event stream",
+        "Processor Realtime streams",
+        "Monitoring Logs & metrics",
+      ],
+    },
+  ];
+
+  await mockGuestSession(page);
+  await page.goto("/");
+
+  for (const category of categories) {
+    await page.getByLabel("Component category").selectOption({ label: category.name });
+    for (const buttonName of category.buttons) {
+      await page.getByRole("button", { name: buttonName, exact: true }).click();
+    }
+  }
+
+  await expect(page.locator(".architecture-node")).toHaveCount(23);
+});
+
 test("mobile workbench keeps HLD and LLD tools accessible in drawers", async ({
   page,
 }) => {

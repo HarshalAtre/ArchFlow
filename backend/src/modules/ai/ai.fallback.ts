@@ -185,12 +185,42 @@ function sourceIdsForSuggestion(
   type: string,
   relatedElementIds: string[],
 ): string[] {
-  if (type === "api-gateway" || type === "load-balancer") {
+  if (
+    type === "api-gateway" ||
+    type === "load-balancer" ||
+    type === "reverse-proxy" ||
+    type === "waf" ||
+    type === "cdn" ||
+    type === "dns"
+  ) {
     return idsOfTypes(graph, relatedElementIds, ["client"]);
   }
 
-  if (type === "database" || type === "cache" || type === "queue") {
-    return idsOfTypes(graph, relatedElementIds, ["service"]);
+  if (
+    type === "database" ||
+    type === "cache" ||
+    type === "queue" ||
+    type === "object-storage" ||
+    type === "search-engine" ||
+    type === "data-warehouse" ||
+    type === "event-bus" ||
+    type === "monitoring"
+  ) {
+    return idsOfTypes(graph, relatedElementIds, [
+      "service",
+      "background-worker",
+      "auth-service",
+      "notification-service",
+      "stream-processor",
+    ]);
+  }
+
+  if (
+    type === "background-worker" ||
+    type === "notification-service" ||
+    type === "stream-processor"
+  ) {
+    return idsOfTypes(graph, relatedElementIds, ["queue", "event-bus"]);
   }
 
   return [];
@@ -201,8 +231,19 @@ function targetIdsForSuggestion(
   type: string,
   relatedElementIds: string[],
 ): string[] {
-  if (type === "api-gateway" || type === "load-balancer") {
-    return idsOfTypes(graph, relatedElementIds, ["service"]);
+  if (
+    type === "api-gateway" ||
+    type === "load-balancer" ||
+    type === "reverse-proxy" ||
+    type === "waf" ||
+    type === "cdn" ||
+    type === "dns"
+  ) {
+    return idsOfTypes(graph, relatedElementIds, [
+      "service",
+      "auth-service",
+      "notification-service",
+    ]);
   }
 
   if (type === "cache") {
